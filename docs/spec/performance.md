@@ -16,7 +16,7 @@
 | 앱(기기) | 안드로이드 Expo Go | 목록을 스크롤하면서 갱신을 받을 때 UI·JS FPS(Perf Monitor). #4에서 잰다 |
 
 ## 3. 측정 방법
-스크립트는 `scripts/perf/`에 둔다. 도구 버전은 루트 devDependency로 lockfile에 고정한다(#39). 브라우저는 설치된 Chrome을 쓴다(`CHROME_PATH`).
+스크립트는 `scripts/perf/`에 둔다(명령은 `scripts/perf/README.md`). 도구 버전은 루트 devDependency로 lockfile에 고정한다(#39). 브라우저는 설치된 Chrome을 쓴다(`CHROME_PATH`). 크기는 KB = 1024바이트다.
 
 - **Lighthouse**: 12.8.2, 모바일 기본 설정(시뮬레이션 스로틀링: 느린 4G, CPU 4배), 성능 카테고리만 잰다. 주소마다 5번 재서 중앙값과 범위를 적는다. 개선 전 값은 운영 배포본에서, 개선 후 값은 PR 미리보기 배포본에서 같은 시간대에 번갈아 잰다
 - **실제 브라우저 LCP**: 헤드리스 Chrome에서 `PerformanceObserver`(`largest-contentful-paint`, `paint`)로 LCP 후보를 모두 시각·요소와 함께 기록한다. 캐시를 끄고 3번, CPU 1배·4배로 잰다
@@ -40,7 +40,7 @@
 - **실제 브라우저 LCP는 FCP와 같다.** `/stocks/AAPL`에서 현재가 문단이 첫 그리기에 같이 그려진다. 캐시가 빈 첫 방문은 1.1초, 그 뒤는 0.16~0.22초이고, CPU 4배에서도 같다. 글꼴은 `display: swap`이라 대체 글꼴로 먼저 그려진다
 - Lighthouse LCP가 FCP보다 늦고 값이 크게 흔들리는 것은 추정 방식(Lantern) 때문이다. 관측한 LCP 시각 전에 받기 시작한 비동기 JS 청크까지 느린 4G·CPU 4배로 다시 계산한다. 그 청크가 언제 시작했는지에 따라 1.36초와 2.4초로 갈린다. 그래서 LCP는 개선 지표로 쓰지 않고, 같은 원인인 첫 로드 JS를 직접 잰다
 - **첫 로드 JS**: 두 주소 모두 스크립트 10개, 전송 191.0KB, 압축 전 613.7KB
-- **`/stocks/[ticker]` 클라이언트 JS**(압축 전, `next analyze`): 합계 746KB. Next.js·React 561KB, **zod 103.5KB**(core 87.3, classic 13.6, locales 2.6), TanStack Query 36KB, 이 저장소 코드 17KB. 이 저장소가 정할 수 있는 것 중 zod가 가장 크다
+- **`/stocks/[ticker]` 클라이언트 JS**(압축 전, `next analyze`): 합계 728.9KB. Next.js·React 560.8KB, **zod 103.5KB**(core 87.3, classic 13.6, locales 2.6), TanStack Query 35.8KB, 이 저장소 코드 16.9KB, Turbopack 런타임 11.0KB. 이 저장소가 정할 수 있는 것 중 zod가 가장 크다
 - 앱 번들(.hbc): 3,973,343 bytes
 
 ### 실시간 갱신(CPU 4배, 30초)
