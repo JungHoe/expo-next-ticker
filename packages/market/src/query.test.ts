@@ -3,7 +3,6 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { z } from "zod";
 import { historyResponse, quotesResponse } from "./api";
 import {
   fetchHistory,
@@ -17,6 +16,7 @@ import {
   quotesQueryOptions,
   withLivePoint,
 } from "./query";
+import { HistoryResponseSchema } from "./schema";
 import { quoteAt } from "./simulation";
 
 const NOW = Date.UTC(2026, 10, 7, 15, 30, 0);
@@ -114,7 +114,16 @@ describe("조회 설정", () => {
     if (typeof retry !== "function") throw new Error("retry는 함수여야 한다");
     expect(retry(0, new MarketApiError(404, "UNKNOWN_TICKER", ""))).toBe(false);
     expect(retry(0, new MarketApiError(400, "INVALID_RANGE", ""))).toBe(false);
-    expect(retry(0, new z.ZodError([]))).toBe(false);
+    // 응답 형태 오류는 실제 스키마가 던진 오류로 확인한다(zod/mini의 오류는 classic ZodError가 아니다)
+    const shapeError = (() => {
+      try {
+        HistoryResponseSchema.parse({ ticker: "AAPL" });
+      } catch (error) {
+        return error;
+      }
+      throw new Error("형태가 틀린 응답이 통과했다");
+    })();
+    expect(retry(0, shapeError)).toBe(false);
     expect(retry(0, new MarketApiError(502, "HTTP_ERROR", ""))).toBe(true);
     expect(retry(0, new TypeError("Network request failed"))).toBe(true);
     expect(retry(2, new TypeError("Network request failed"))).toBe(false);

@@ -3,7 +3,7 @@
  * 근거: docs/spec/market-data.md §3(스키마와 훅), §4
  */
 import { queryOptions } from "@tanstack/react-query";
-import { z } from "zod";
+import { $ZodError } from "zod/v4/core";
 import {
   fetchHistory,
   fetchQuotes,
@@ -57,7 +57,7 @@ const HISTORY_MAX_RETRIES = 2;
 /** 확정 오류(4xx, 응답 형태 오류)는 다시 받아도 같으므로 재시도하지 않는다 */
 function shouldRetryHistory(failureCount: number, error: unknown): boolean {
   if (error instanceof MarketApiError && error.status < 500) return false;
-  if (error instanceof z.ZodError) return false;
+  if (error instanceof $ZodError) return false;
   return failureCount < HISTORY_MAX_RETRIES;
 }
 
