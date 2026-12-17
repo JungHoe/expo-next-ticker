@@ -16,6 +16,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.2",
+    "lighthouse": "12.8.2",
+    "puppeteer-core": "25.16.0",
     "turbo": "^2"
   }
 }
