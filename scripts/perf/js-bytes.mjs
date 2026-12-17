@@ -26,7 +26,9 @@ async function measure(browser, url) {
   // 시세 폴링이 계속 요청하므로 networkidle0에 닿지 않을 수 있다. 시간이 다 되면 그때까지 받은 것으로 센다
   await page
     .goto(url, { waitUntil: "networkidle0", timeout: 60_000 })
-    .catch(() => {});
+    .catch((error) => {
+      if (error?.name !== "TimeoutError") throw error;
+    });
   await sleep(1_500);
   await page.close();
 

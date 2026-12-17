@@ -14,7 +14,7 @@ function observe() {
   const describe = (element) => {
     if (!element) return null;
     const text = (element.textContent ?? "").trim().slice(0, 20);
-    return `${element.tagName.toLowerCase()}.${element.className} "${text}"`;
+    return `${element.tagName.toLowerCase()}.${element.getAttribute("class") ?? ""} "${text}"`;
   };
   new PerformanceObserver((list) => {
     for (const entry of list.getEntries()) {

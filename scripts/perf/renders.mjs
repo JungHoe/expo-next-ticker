@@ -18,7 +18,8 @@ const WARMUP_MS = 5_000;
 /** 브라우저에서 실행된다. 바깥 변수를 쓰지 않는다 */
 function installHook() {
   // React 파이버 태그와 플래그(react-reconciler ReactWorkTags·ReactFiberFlags)
-  const COMPONENT_TAGS = new Set([0, 1, 11, 14, 15]); // 함수, 클래스, forwardRef, memo, 단순 memo
+  // 함수, 클래스, forwardRef, 단순 memo. memo(14)는 감싼 안쪽 파이버가 따로 렌더를 세므로 빼야 두 번 세지 않는다
+  const COMPONENT_TAGS = new Set([0, 1, 11, 15]);
   const PERFORMED_WORK = 1;
   const nameOf = (fiber) => {
     const type = fiber.type;

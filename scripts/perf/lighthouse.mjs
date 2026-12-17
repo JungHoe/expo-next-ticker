@@ -34,6 +34,12 @@ async function lighthouse(url, outputPath) {
     { env: { ...process.env, CHROME_PATH } },
   );
   const report = JSON.parse(await readFile(outputPath, "utf8"));
+  // 실패한 측정(NO_FCP 등)은 점수가 null이다. 0점·NaN으로 중앙값에 섞이지 않게 멈춘다
+  if (report.runtimeError || report.categories.performance.score == null) {
+    throw new Error(
+      `${url}: Lighthouse 측정 실패 ${report.runtimeError?.code ?? "점수 없음"}`,
+    );
+  }
   const audit = (id) => report.audits[id];
   const lcpNode = audit("largest-contentful-paint-element").details?.items?.[0]
     ?.items?.[0]?.node;
