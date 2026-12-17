@@ -48,6 +48,7 @@ export function quotesQueryOptions(config: MarketApiConfig) {
     staleTime: QUOTES_REFETCH_MS,
     // 다음 폴링이 곧 재시도다. 재시도 백오프가 있으면 오류 표시가 늦어진다
     retry: false,
+    // structuralSharing은 기본값(켬)으로 둔다. 값이 그대로인 시세는 참조도 그대로라 웹 목록의 memo(Row)가 건너뛴다(#41)
   });
 }
 
