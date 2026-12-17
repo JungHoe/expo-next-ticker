@@ -11,6 +11,7 @@ import {
 import { useQuotes } from "@ticker/market/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { memo } from "react";
 import { StaleNotice } from "./freshness";
 import styles from "./market.module.css";
 
@@ -58,7 +59,17 @@ export function Watchlist() {
   );
 }
 
-function Row({ quote, selected }: { quote: Quote; selected: boolean }) {
+/**
+ * 목록은 받기 시작할 때(`fetchStatus`)에도 다시 그려진다. TanStack Query는 값이 그대로면 시세 객체의
+ * 참조도 그대로 두므로(structural sharing) memo로 그 커밋의 행을 건너뛴다(performance.md §7, #41)
+ */
+const Row = memo(function Row({
+  quote,
+  selected,
+}: {
+  quote: Quote;
+  selected: boolean;
+}) {
   // 목록은 등락률을 보여 주므로 색도 보이는 등락률로 정한다(-0.01이 0.00%면 보합)
   const tone = changeTone(quote.changePct);
   return (
@@ -80,7 +91,7 @@ function Row({ quote, selected }: { quote: Quote; selected: boolean }) {
       </Link>
     </li>
   );
-}
+});
 
 /** 실제 행과 같은 높이·칸이라 값이 들어와도 레이아웃이 밀리지 않는다 */
 function Skeleton() {
