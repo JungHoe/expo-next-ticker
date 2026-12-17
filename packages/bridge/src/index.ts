@@ -9,7 +9,7 @@
  */
 import { type HistoryRange, HistoryRangeSchema } from "@ticker/market";
 import type { ColorMode } from "@ticker/tokens";
-import { z } from "zod";
+import * as z from "zod/mini";
 
 export const BRIDGE_NS = "ticker";
 export const BRIDGE_VERSION = 1;
@@ -56,7 +56,7 @@ function encode(message: ToWebMessage | ToAppMessage): string {
   return JSON.stringify({ ns: BRIDGE_NS, v: BRIDGE_VERSION, ...message });
 }
 
-function decode<T>(schema: z.ZodType<T & { ns: string; v: number }>) {
+function decode<T>(schema: z.ZodMiniType<T & { ns: string; v: number }>) {
   return (raw: unknown): Content<T> | null => {
     if (typeof raw !== "string") return null;
     let value: unknown;

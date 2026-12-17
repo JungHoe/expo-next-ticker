@@ -2,7 +2,7 @@
  * 시세 API의 응답 형태. 서버는 응답을 만들 때, 클라이언트는 받을 때 같은 스키마로 검증한다.
  * Zod 4의 z.number()는 NaN·Infinity를 거부한다. 근거: docs/spec/market-data.md §3
  */
-import { z } from "zod";
+import * as z from "zod/mini";
 
 export const HISTORY_RANGES = ["1h", "1d", "1w", "1m"] as const;
 export const HistoryRangeSchema = z.enum(HISTORY_RANGES);
@@ -19,18 +19,18 @@ export const QuoteSchema = z.object({
   high: z.number(),
   low: z.number(),
   /** 초 단위로 내린 시각(epoch ms) */
-  asOf: z.number().int(),
+  asOf: z.int(),
 });
 export type Quote = z.infer<typeof QuoteSchema>;
 
 // 빈 목록은 오류다(watchlist.md §4). 고정 목록이라 정상 응답은 항상 1종목 이상이다
 export const QuotesResponseSchema = z.object({
-  quotes: z.array(QuoteSchema).min(1),
+  quotes: z.array(QuoteSchema).check(z.minLength(1)),
 });
 export type QuotesResponse = z.infer<typeof QuotesResponseSchema>;
 
 export const HistoryPointSchema = z.object({
-  t: z.number().int(),
+  t: z.int(),
   p: z.number(),
 });
 export type HistoryPoint = z.infer<typeof HistoryPointSchema>;

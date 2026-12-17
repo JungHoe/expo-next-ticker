@@ -2,7 +2,7 @@
  * 시세 API 클라이언트. 패키지는 DOM·React Native 타입 없이 컴파일하므로 fetch를 주입받는다
  * (웹·앱은 각자의 전역 fetch를 넘긴다). 응답은 서버와 같은 스키마로 검증한다.
  */
-import type { z } from "zod";
+import type * as z from "zod/mini";
 import {
   ErrorResponseSchema,
   type HistoryRange,
@@ -36,7 +36,7 @@ export class MarketApiError extends Error {
 async function getJson<T>(
   config: MarketApiConfig,
   path: string,
-  schema: z.ZodType<T>,
+  schema: z.ZodMiniType<T>,
   signal?: unknown,
 ): Promise<T> {
   const res = await config.fetch(`${config.baseUrl}${path}`, { signal });

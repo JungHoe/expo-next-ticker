@@ -124,4 +124,24 @@ describe("스키마", () => {
       ).toBe(false);
     }
   });
+
+  test("시각(asOf·t)은 정수만 받는다", () => {
+    const quote = quoteAt("AAPL", NOW);
+    expect(QuotesResponseSchema.safeParse({ quotes: [quote] }).success).toBe(
+      true,
+    );
+    expect(
+      QuotesResponseSchema.safeParse({
+        quotes: [{ ...quote, asOf: NOW + 0.5 }],
+      }).success,
+    ).toBe(false);
+    const history = { ticker: "AAPL", range: "1h", points: [{ t: NOW, p: 1 }] };
+    expect(HistoryResponseSchema.safeParse(history).success).toBe(true);
+    expect(
+      HistoryResponseSchema.safeParse({
+        ...history,
+        points: [{ t: NOW + 0.5, p: 1 }],
+      }).success,
+    ).toBe(false);
+  });
 });
